@@ -12,7 +12,7 @@ local thicknesses = {
   "double-thin-line",
   "extra-thick-line",
   "thick-line",
-  "thin-line"
+  "thin-line",
 }
 
 local colors = {
@@ -22,10 +22,10 @@ local colors = {
   "green",
   "yellow",
   "magenta",
-  "cyan"
+  "cyan",
 }
 
-data:extend({
+data:extend {
   {
     type = "bool-setting",
     setting_type = "runtime-global",
@@ -127,5 +127,5 @@ data:extend({
     allow_blank = false,
     allowed_values = colors,
     order = "underground-indicators-ed",
-  }
-})
+  },
+}

@@ -11,8 +11,8 @@ local function check_connections(entity)
   if not storage.viability[entity] then
     storage.viability[entity] = {
       checked = {
-        [entity] = {allowed = true} -- it can obviously connect to itself
-      }
+        [entity] = { allowed = true }, -- it can obviously connect to itself
+      },
     }
   end
 
@@ -47,33 +47,33 @@ local pipe_stale = settings.global["underground-indicators-disable-pipe-animatio
 ---@param stale boolean?
 local function render_tracker(surface, position, name, force, direction, type, cap, stale)
 
-  local occupied = not surface.can_place_entity({
+  local occupied = not surface.can_place_entity {
     name = name,
     position = position,
     force = force,
-  })
-  local replaceable = surface.can_fast_replace({
+  }
+  local replaceable = surface.can_fast_replace {
     name = name,
     position = position,
     direction = (direction + 8) % 16, -- reverse direction
     force = force,
-  })
+  }
 
   local thickness = type == "underground-belt" and settings.global["underground-indicators-belt-thickness"].value or settings.global["underground-indicators-pipe-thickness"].value
   local color = occupied and replaceable and settings.global["underground-indicators-color-replaceable"].value or
-      occupied and settings.global["underground-indicators-color-blocked"].value or
-      settings.global["underground-indicators-color-normal"].value
+    occupied and settings.global["underground-indicators-color-blocked"].value or
+    settings.global["underground-indicators-color-normal"].value
 
-  surface.create_entity{
+  surface.create_entity {
     name = "underground-indicators-" ..
       (cap and "rect-" or "dash-") ..
       color .. "-" .. thickness ..
       ((type == "underground-belt" and belt_stale or pipe_stale) and "-stale" or ""),
     position = {
       x = position[1],
-      y = position[2]
+      y = position[2],
     },
-    direction = direction
+    direction = direction,
   }
 end
 
@@ -91,27 +91,27 @@ local function render_for_player(player, new_scan)
   -- if the item they are holding is not an underground belt or a pipe-to-ground, return
   local place_result = stack.place_result
   if (not place_result)
-  or (place_result.type ~= "pipe-to-ground"
-  and place_result.type ~= "underground-belt") then
+    or (place_result.type ~= "pipe-to-ground"
+      and place_result.type ~= "underground-belt") then
     return
   end
 
   -- fetch all entities in a square range around the player that are related to the held item stack
   local dist = settings.global["underground-indicators-range"].value
   local position = player.position
-  local entities = place_result.type == "underground-belt" and player.surface.find_entities_filtered({
+  local entities = place_result.type == "underground-belt" and player.surface.find_entities_filtered {
     name = place_result.name,
     area = {
-      {position.x - dist, position.y - dist},
-      {position.x + dist, position.y + dist}
-    }
-  }) or player.surface.find_entities_filtered({
+      { position.x - dist, position.y - dist },
+      { position.x + dist, position.y + dist },
+    },
+  } or player.surface.find_entities_filtered {
     type = place_result.type,
     area = {
-      {position.x - dist, position.y - dist},
-      {position.x + dist, position.y + dist}
-    }
-  })
+      { position.x - dist, position.y - dist },
+      { position.x + dist, position.y + dist },
+    },
+  }
 
   if place_result.type == "pipe-to-ground" then
     -- check stored data
@@ -136,8 +136,8 @@ local function render_for_player(player, new_scan)
               break
             end
           end
-          storage.viability[place_result.name].checked[entity.name] = {allowed = allowed}
-          storage.viability[entity.name].checked[place_result.name] = {allowed = allowed}
+          storage.viability[place_result.name].checked[entity.name] = { allowed = allowed }
+          storage.viability[entity.name].checked[place_result.name] = { allowed = allowed }
         end
       end
 
@@ -147,18 +147,18 @@ local function render_for_player(player, new_scan)
         -- may need to fix eventually, but probably wont for code complexity
 
         -- get each fluidbox
-        for i=1, entity.fluids_count do
+        for i = 1, entity.fluids_count do
           -- empty table for storing possible fluidbox trackers
           local trackers = {}
           for j, pipe_connection in pairs(entity.get_fluid_box_pipe_connections(1)) do
             -- must not have a connection and must be underground type
             if not pipe_connection.target and pipe_connection.connection_type == "underground" then
-              trackers[#trackers+1] = {
+              trackers[#trackers + 1] = {
                 direction = pipe_connection.position.x == pipe_connection.target_position.x and
                   (pipe_connection.position.y < pipe_connection.target_position.y and 8 or 0) or
                   pipe_connection.position.x < pipe_connection.target_position.x and 4 or 12,
-                offset = {0, 0},
-                max_distance = entity.prototype.fluidbox_prototypes[i].pipe_connections[j].max_underground_distance
+                offset = { 0, 0 },
+                max_distance = entity.prototype.fluidbox_prototypes[i].pipe_connections[j].max_underground_distance,
               }
             end
           end
@@ -168,7 +168,7 @@ local function render_for_player(player, new_scan)
             storage.uif_trackers[entity.unit_number] = {
               trackers = trackers,
               entity = entity,
-              last_scan = game.tick
+              last_scan = game.tick,
             }
           end
         end
@@ -178,13 +178,13 @@ local function render_for_player(player, new_scan)
 
         -- save a tracker
         storage.uif_trackers[entity.unit_number] = {
-          trackers = {{
+          trackers = { {
             direction = entity.direction,
-            offset = {0, 0},
-            max_distance = entity.prototype.max_underground_distance
-          }},
+            offset = { 0, 0 },
+            max_distance = entity.prototype.max_underground_distance,
+          } },
           entity = entity,
-          last_scan = game.tick
+          last_scan = game.tick,
         }
       end
     end
@@ -207,46 +207,46 @@ local function render_for_player(player, new_scan)
         -- direction unit vector relative to entity position
         local dir = {
           subtracker.direction == 4 and 1 or subtracker.direction == 12 and -1 or 0,
-          subtracker.direction == 0 and -1 or subtracker.direction == 8 and 1 or 0
+          subtracker.direction == 0 and -1 or subtracker.direction == 8 and 1 or 0,
         }
         -- position relative to entity position
         local pos = {
-          entity.position.x + subtracker.offset[1] + dir[1]*(reverse == 1 and 0 or -1)*subtracker.max_distance,
-          entity.position.y + subtracker.offset[2] + dir[2]*(reverse == 1 and 0 or -1)*subtracker.max_distance
+          entity.position.x + subtracker.offset[1] + dir[1] * (reverse == 1 and 0 or -1) * subtracker.max_distance,
+          entity.position.y + subtracker.offset[2] + dir[2] * (reverse == 1 and 0 or -1) * subtracker.max_distance,
         }
 
         -- repeat every 6 tiles
         for i = 0, math.floor(subtracker.max_distance / 6) do
           -- do every time up until the last tile
-          if 6*i+index < subtracker.max_distance then
+          if 6 * i + index < subtracker.max_distance then
             -- render offset by 6*i+index in the direction of the unit vector
-            render_tracker(entity.surface, {pos[1] + dir[1]*(6*i+index), pos[2] + dir[2]*(6*i+index)}, entity.name, entity.force, subtracker.direction, entity.type, false)
+            render_tracker(entity.surface, { pos[1] + dir[1] * (6 * i + index), pos[2] + dir[2] * (6 * i + index) }, entity.name, entity.force, subtracker.direction, entity.type, false)
           end
         end
-      
+
         -- render offset by length in the direction of the unit vector
-        render_tracker(entity.surface, {pos[1] + (reverse == 1 and dir[1]*subtracker.max_distance or 0), pos[2] + (reverse == 1 and dir[2]*subtracker.max_distance or 0)}, entity.name, entity.force, subtracker.direction, entity.type, true)
+        render_tracker(entity.surface, { pos[1] + (reverse == 1 and dir[1] * subtracker.max_distance or 0), pos[2] + (reverse == 1 and dir[2] * subtracker.max_distance or 0) }, entity.name, entity.force, subtracker.direction, entity.type, true)
 
       end
     end
   end
 end
 
-script.on_init(function ()
+script.on_init(function()
   storage.uif_trackers = {}
   storage.viability = {}
 end)
 
-script.on_configuration_changed(function ()
+script.on_configuration_changed(function()
   storage.viability = {}
 end)
 
-script.on_event(defines.events.on_runtime_mod_setting_changed, function ()
+script.on_event(defines.events.on_runtime_mod_setting_changed, function()
   belt_stale = settings.global["underground-indicators-disable-belt-animation"].value
   pipe_stale = settings.global["underground-indicators-disable-pipe-animation"].value
 end)
 
-script.on_event(defines.events.on_tick, function ()
+script.on_event(defines.events.on_tick, function()
   -- runs four times every second
   if game.tick % 15 == 0 then
     -- purge trackers that have existed for longer than 120 ticks
